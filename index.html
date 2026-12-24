@@ -195,7 +195,7 @@ nav.bottom button.on svg{stroke-width:2.4}
 .fl input,.fl select,.fl textarea,#qaT,.sheet textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px}
 #qaT{font-size:18px;min-height:54px;margin-top:6px}
 .fcheck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
-.fcheck input{width:22px;height:22px}
+.fcheck input{width:22px;height:22px;flex:none}
 .fbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .fbtns .btn.primary{min-width:110px}
 .fbtns .danger{margin-right:auto}
@@ -332,7 +332,7 @@ summary::before{content:"›";display:inline-block;margin-right:8px;font-weight:
 </nav>
 <div id="sheet" class="sheet hidden"><div class="sheet-bg" data-act="close"></div><div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="fileIn" accept="application/json,.json" hidden><input type="file" id="csvIn" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+<input type="file" id="fileIn" accept="application/json,.json" hidden><input type="file" id="csvIn" accept=".xlsx,.csv,.tsv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 
 <script>
 'use strict';
@@ -756,7 +756,7 @@ VIEWS.teach=()=>{
   let o=tabsH+`<div class="seg"><button class="${UI.cstat==='open'?'on':''}" data-act="cstat" data-t="open">Đang dạy (${nOpen})</button><button class="${UI.cstat==='done'?'on':''}" data-act="cstat" data-t="done">Đã xong (${nDone})</button></div><div class="chips"><button class="chip ${!UI.ctype?'on':''}" data-act="ctype" data-t="">Tất cả (${S.classes.filter(inSt).length})</button>${Object.entries(CTYPE).map(([k,l])=>`<button class="chip ${UI.ctype===k?'on':''}" data-act="ctype" data-t="${k}">${l} (${cnt(k)})</button>`).join('')}</div>`;
   const keys=UI.ctype?[UI.ctype]:Object.keys(CTYPE);
   if(sks.length)o+=`<select class="semsel" data-ui="csem" aria-label="Lọc theo học kỳ"><option value="">Mọi học kỳ</option>${sks.map(k=>`<option value="${k||'none'}" ${cs===(k||'none')?'selected':''}>${k?perLabel('basic',k):'Chưa có học kỳ'}</option>`).join('')}</select>`;
-  o+=`<div class="row-btns"><button class="btn sm" data-act="semSheet">Xếp học kỳ</button><button class="btn sm" data-act="holSheet">Kỳ nghỉ</button><button class="btn sm" data-act="tkbPaste">Nhập thời khóa biểu từ Excel</button></div><p class="hint">Giữ lâu một lớp để xóa.</p>`;
+  o+=`<div class="row-btns"><button class="btn sm" data-act="semSheet">Xếp học kỳ</button><button class="btn sm" data-act="holSheet">Kỳ nghỉ</button><button class="btn sm" data-act="tkbPaste">Nhập thời khóa biểu (Excel)</button></div><p class="hint">Giữ lâu một lớp để xóa.</p>`;
   {const F=fullCls();if(UI.cstat==='open'&&F.length)o+=`<div class="warn">${F.length} lớp đã dạy đủ số buổi. <button class="btn sm" data-act="finishCls">Chuyển sang Đã xong</button></div>`}
   if(UI.cstat==='done'&&!nDone)return o+empty('Chưa có lớp nào đã xong. Mở một lớp và bấm <b>Đánh dấu lớp đã xong</b>.');
   return o+keys.map(k=>{const L=S.classes.filter(c=>c.type===k&&inSt(c));
@@ -812,9 +812,10 @@ const rateOf=c=>{const p=S.pay[grpOf(c)];return p?num(c.rate)||num(p.rate):0};
 const payOf=(c,n)=>{const p=S.pay[grpOf(c)];if(!p)return 0;return rateOf(c)*n*(p.unit==='buoi'?1:p.unit==='gio'?hoursOf(c):periodsOf(c))};
 const semOf=d=>{const m=+d.slice(5,7);return `${ayOf(d)}-${m>=9||m===1?'hk1':m<=6?'hk2':'hk3'}`};
 // Mỗi lớp thuộc trọn một học kỳ dù ngày dạy kéo sang kỳ sau: kỳ chọn tay (c.sem), nếu không thì theo ngày bắt đầu. IELTS tính theo tháng.
+const midD=(a,b)=>b>a?addDays(a,Math.floor(diff(b,a)/2)):a;
 const semSet=c=>!!c.sem&&grpOf(c)!=='ielts';
 const slotIn=(c,x,rg,k=semKey(c))=>{if(!rg)return true;if(grpOf(c)!=='ielts'){if(!k)return false;const r=perRange('basic',k);return r[0]>=rg[0]&&r[1]<=rg[1]}return !!x.date&&x.date>=rg[0]&&x.date<=rg[1]};
-const semKey=c=>{if(semSet(c))return c.sem;const d=c.from||c.sessions.map(x=>x.date).filter(Boolean).sort()[0];return d?semOf(d):''};
+const semKey=c=>{if(semSet(c))return c.sem;const ds=c.sessions.map(x=>x.date).filter(Boolean).sort(),a=c.from||ds[0],b=c.to||ds[ds.length-1]||a;return a?semOf(midD(a,b)):''};
 function semOptions(keep){const o={'':'Tự tính theo ngày học'},c=ayOf(today());for(let y=c+1;y>=c-2;y--)['hk1','hk2','hk3'].forEach(h=>o[`${y}-${h}`]=perLabel('basic',`${y}-${h}`));if(keep&&!o[keep])o[keep]=perLabel('basic',keep);return o}
 function semSheet(){const L=S.classes.filter(c=>grpOf(c)!=='ielts').sort((a,b)=>(semKey(a)?1:0)-(semKey(b)?1:0)||(a.done?1:0)-(b.done?1:0));
   openSheet(`<div class="sh-h"><h2>Xếp học kỳ cho các lớp</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div><p class="hint">Chọn học kỳ thì cả lớp được tính vào kỳ đó, dù chưa có ngày học. IELTS tính theo tháng nên không có ở đây.</p>
@@ -959,7 +960,7 @@ function classDetail(c){const t=today();const pastOpen=c.sessions.filter(s=>s.da
   <div class="card g-teach"><div class="tt big">${esc(c.name)}</div><div class="meta"><span class="chip">${CTYPE[c.type]||''}</span>${grpOf(c)!=='ielts'&&semKey(c)?`<span class="chip">${perLabel('basic',semKey(c))}</span>`:''}</div>
   <div class="meta">Giáo trình: ${esc(c.book||'—')}</div><div class="meta">${MODE[c.mode]||MODE.offline}${c.room?' · '+esc(c.room):''} · ${c.total||'?'} buổi${c.from?` · ${c.to?`${fd(c.from)} → ${fd(c.to)}`:`từ ${fd(c.from)}`}`:''}</div>
   <div class="meta">Lịch hằng tuần: ${schedText(c)||'chưa có'}</div>
-  <div class="row-btns"><button class="btn sm" data-act="editClass" data-id="${c.id}">Sửa thông tin lớp</button><button class="btn sm" data-act="dup" data-id="${c.id}">Nhân bản lớp</button><button class="btn sm" data-act="pick" data-id="${c.id}">Xếp ngày${unsched(c)?` (còn ${unsched(c)} buổi)`:''}</button><button class="btn sm ${c.done?'':'primary'}" data-act="classDone" data-id="${c.id}">${c.done?'Mở lại lớp':'Đánh dấu lớp đã xong'}</button></div>
+  <div class="row-btns"><button class="btn sm" data-act="editClass" data-id="${c.id}">Sửa thông tin lớp</button><button class="btn sm" data-act="cnOpen" data-id="${c.id}">Nhập nội dung từ Excel</button><button class="btn sm" data-act="dup" data-id="${c.id}">Nhân bản lớp</button><button class="btn sm" data-act="pick" data-id="${c.id}">Xếp ngày${unsched(c)?` (còn ${unsched(c)} buổi)`:''}</button><button class="btn sm ${c.done?'':'primary'}" data-act="classDone" data-id="${c.id}">${c.done?'Mở lại lớp':'Đánh dấu lớp đã xong'}</button></div>
   ${c.done?`<p class="hint">Lớp đã xong${c.doneAt?' ngày '+fd(c.doneAt):''}. Lớp không còn hiện trong lịch dạy từ sau ngày này nhưng vẫn được tính vào tiết đã dạy.</p>`:''}
   ${pastOpen?`<div class="warn">${pastOpen} buổi đã qua ngày nhưng chưa đánh dấu <b>Đã dạy</b>. <button class="btn sm" data-act="markPast" data-id="${c.id}">Đánh dấu tất cả đã dạy</button></div>`:''}
   <p class="hint">Chạm nhãn trạng thái của buổi học để chuyển: Chưa soạn → Giáo án → Slide → Đã dạy. Buổi đã dạy có nút để viết ghi chú sau buổi.</p></div>
@@ -1109,7 +1110,7 @@ VIEWS.settings=()=>`${sec('Giao diện',`<div class="fl"><span>Màu chủ đạo
   ${sec('Màn hình Hôm nay',`<p class="hint">Chọn mục muốn thấy và xếp mục quan trọng lên đầu. Mục không có gì cần nhắc sẽ tự ẩn.</p><div class="card">${homeOrder().map((k,i,A)=>{const off=(S.settings.homeHide||{})[k];return `<div class="hrow"><label class="fcheck"><input type="checkbox" data-home="${k}" ${off?'':'checked'}> ${HOME[k]}</label><span class="ud"><button class="ib" data-act="homeMove" data-k="${k}" data-d="-1" ${i?'':'disabled'} aria-label="Đưa ${HOME[k]} lên">↑</button><button class="ib" data-act="homeMove" data-k="${k}" data-d="1" ${i<A.length-1?'':'disabled'} aria-label="Đưa ${HOME[k]} xuống">↓</button></span></div>`}).join('')}</div>`)}
   ${sec('Kỳ nghỉ chung',holBox())}
   ${sec('Nhắc hạn',`<p class="hint">Màn hình Hôm nay tự nhắc hạn hội thảo, bài viết, lịch kiểm tra và hạn nộp điểm khi còn 14, 7 và 1 ngày. Có thể bật thêm thông báo của trình duyệt; thông báo chỉ hiện khi mở app.</p><button class="btn" data-act="notif">Bật thông báo</button>`)}
-  ${sec('Nhập việc từ Excel',`<p class="hint">Trong Excel, bôi đen các ô (kể cả dòng tiêu đề) rồi sao chép và dán vào đây. Hoặc lưu file Excel dạng CSV UTF-8 rồi chọn file. Cột nên có: Tên việc, Nhóm, Hạn, Giờ, Ưu tiên, Ghi chú. Việc được thêm vào, không xóa dữ liệu cũ. Dán file thời khóa biểu (Export_TKB) thì app tự nhận ra và thêm lớp vào Giảng dạy.</p><div class="set-row"><button class="btn primary" data-act="xlPaste">Dán từ Excel</button><button class="btn" data-act="xlFile">Chọn file CSV</button><button class="btn" data-act="xlTemplate">Tải file mẫu</button></div>`)}
+  ${sec('Nhập việc từ Excel',`<p class="hint">Chọn file .xlsx, hoặc sao chép bảng trong Excel rồi dán. Cột nên có: Tên việc, Nhóm, Hạn, Giờ, Ưu tiên, Ghi chú. Việc được thêm vào, không xóa dữ liệu cũ. Dán file thời khóa biểu (Export_TKB) thì app tự nhận ra và thêm lớp vào Giảng dạy.</p><div class="set-row"><button class="btn primary" data-act="xlPaste">Nhập từ Excel</button><button class="btn" data-act="xlTemplate">Tải file mẫu</button></div>`)}
   ${sec('Đồng bộ các máy',syncBox())}
   ${sec('Sao lưu và chuyển máy',`<p class="hint">Nên thỉnh thoảng tải một file sao lưu để cất riêng. Lần lưu gần nhất: ${lastBackupText()}.</p><div class="set-row"><button class="btn primary" data-act="saveSheet">Lưu / chuyển máy</button><button class="btn" data-act="exportJSON">Tải file JSON</button><button class="btn" data-act="copyJSON">Sao chép JSON</button><button class="btn" data-act="importJSON">Nhập từ file JSON</button><button class="btn" data-act="pasteJSON">Dán JSON</button><button class="btn" data-act="exportCSV">Xuất việc ra CSV</button></div>`)}
   ${sec('Dữ liệu',`<div class="set-row"><button class="btn" data-act="delSample">Xóa dữ liệu mẫu</button><button class="btn danger" data-act="resetAll">Xóa toàn bộ dữ liệu</button></div><p class="hint">Bộ nhớ: ${storageOK?'đang lưu được trên máy này.':'<span class="red">không lưu được</span>, hãy sao chép JSON trước khi đóng trang.'}</p>`)}
@@ -1157,7 +1158,7 @@ const csvQ=v=>`"${String(v??'').replace(/"/g,'""')}"`;
 // ===== Nhập việc từ Excel (dán ô từ Excel hoặc file CSV) =====
 const XL_HEAD=['Tên việc','Nhóm','Hạn (ngày/tháng/năm)','Giờ','Ưu tiên','Ghi chú'];
 function parseTable(text){text=String(text||'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');
-  const first=text.split('\n')[0]||'';const dl=first.includes('\t')?'\t':((first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',');
+  const first=text.split('\n')[0]||'';const dl=text.split('\n',12).some(x=>x.includes('\t'))?'\t':((first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',');
   const rows=[];let row=[],cell='',q=false;
   for(let i=0;i<text.length;i++){const c=text[i];
     if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
@@ -1171,7 +1172,7 @@ function xlDate(v){v=String(v||'').trim();if(!v)return'';let m;
   if(m=v.match(/^(\d{1,2})[-\/.](\d{1,2})(?:[-\/.](\d{2,4}))?/)){let y=m[3]?Number(m[3]):new Date().getFullYear();if(y<100)y+=2000;
     const dd=Number(m[1]),mm=Number(m[2]);if(mm<1||mm>12||dd<1||dd>31)return'';const iso=y=>`${y}-${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;return !m[3]&&iso(y)<today()?iso(y+1):iso(y)}
   return''}
-function xlTime(v){const m=String(v||'').match(/(\d{1,2})\s*[:hg]\s*(\d{0,2})/i);if(!m)return'';const h=Number(m[1]);if(h>23)return'';return`${String(h).padStart(2,'0')}:${(m[2]||'0').padStart(2,'0')}`}
+function xlTime(v){if(/^0?\.\d+$/.test(String(v))){const m=Math.round(+v*1440);return hm(m%1440)}const m=String(v||'').match(/(\d{1,2})\s*[:hg]\s*(\d{0,2})/i);if(!m)return'';const h=Number(m[1]);if(h>23)return'';return`${String(h).padStart(2,'0')}:${(m[2]||'0').padStart(2,'0')}`}
 function xlGroup(v){const f=fold(v);if(!f)return'work';if(/giang|day|lop|teach/.test(f))return'teach';if(/nckh|nghien|research|bai bao/.test(f))return'research';if(/ca nhan|personal|gia dinh/.test(f))return'personal';return'work'}
 function xlPri(v){const f=fold(v);if(/cao|high|gap|1/.test(f))return'high';if(/thap|low|3/.test(f))return'low';return'mid'}
 function xlStatus(v){const f=fold(v);if(/xong|done|hoan thanh/.test(f))return'done';if(/dang|doing/.test(f))return'doing';if(/cho|wait/.test(f))return'wait';return'todo'}
@@ -1185,13 +1186,69 @@ function xlRows(text){const rows=parseTable(text);if(!rows.length)return[];
     const cn=fold(get(r,'cls'));const c=cn?S.classes.find(x=>fold(x.name).includes(cn)||cn.includes(fold(x.name))):null;
     return T({title,group:c?'teach':xlGroup(get(r,'group')),due:xlDate(get(r,'due')),time:xlTime(get(r,'time')),priority:xlPri(get(r,'priority')),status:xlStatus(get(r,'status')),note:get(r,'note'),classId:c?c.id:''})}).filter(Boolean)}
 let XL=[];
-function xlPreview(text){const R0=parseTable(text);if(R0.length&&R0[0].map(fold).some(c=>/^ma mh/.test(c))&&R0[0].map(fold).includes('thu')){tkbPreview(R0);return}XL=xlRows(text);if(!XL.length){toast('Không đọc được dòng nào. Hãy xem lại cột Tên việc.');return}
+function xlPreview(text){const R0=parseTable(text),ti=R0.slice(0,12).findIndex(r=>{const f=r.map(fold);return f.some(c=>/^ma mh/.test(c))&&f.includes('thu')});if(ti>=0){tkbPreview(R0.slice(ti));return}XL=xlRows(text);if(!XL.length){toast('Không đọc được dòng nào. Hãy xem lại cột Tên việc.');return}
   const noDue=XL.filter(x=>!x.due).length;
   openSheet(`<div class="sh-h"><h2>Thêm ${XL.length} việc</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div>
   <p class="hint">Các việc này sẽ được <b>thêm vào</b> danh sách, dữ liệu cũ giữ nguyên.${noDue?` ${noDue} việc không có hạn chót.`:''}</p>
   ${XL.slice(0,6).map(x=>`<div class="card g-${x.group}"><div class="tt">${esc(x.title)}</div><div class="meta"><span class="gdot g-${x.group}">${G[x.group]}</span><span>${x.due?fd(x.due):'Chưa có hạn'}${x.time?' · '+x.time:''}</span><span>Ưu tiên ${PRI[x.priority].toLowerCase()}</span></div></div>`).join('')}
   ${XL.length>6?`<p class="hint">… và ${XL.length-6} việc nữa.</p>`:''}
   <div class="fbtns"><button class="btn primary" data-act="xlAdd">Thêm ${XL.length} việc</button></div>`)}
+
+// ===== Đọc file .xlsx (zip + xml), không cần thư viện ngoài =====
+async function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder(),out={};let e=buf.byteLength-22;
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  let p=v.getUint32(e+16,true);const n=v.getUint16(e+10,true);
+  for(let i=0;i<n;i++){const m=v.getUint16(p+10,true),sz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),o=v.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));
+    out[name]=async()=>{const st=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true),raw=u.subarray(st,st+sz);if(!m)return td.decode(raw);
+      return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+    p+=46+nl+xl+cl}
+  return out}
+async function xlsxText(buf){const z=await unzip(buf),X=async n=>z[n]?new DOMParser().parseFromString(await z[n](),'application/xml'):null,T=(d,t)=>d?[...d.getElementsByTagNameNS('*',t)]:[];
+  const txt=n=>T(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const ss=T(await X('xl/sharedStrings.xml'),'si').map(txt),wb=await X('xl/workbook.xml'),rel=T(await X('xl/_rels/workbook.xml.rels'),'Relationship');
+  const sh=T(wb,'sheet').find(x=>!x.getAttribute('state')||x.getAttribute('state')==='visible'),rid=sh&&(sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sh.getAttribute('r:id'));
+  const r=rel.find(x=>x.getAttribute('Id')===rid),tg=r?r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/'):'xl/worksheets/sheet1.xml';const ws=await X(tg)||await X('xl/worksheets/sheet1.xml');if(!ws)throw new Error('sheet');
+  return T(ws,'row').map(row=>{const a=[];T(row,'c').forEach(c=>{const ref=(c.getAttribute('r')||'').replace(/\d/g,'');let i=a.length;if(ref){i=0;for(const ch of ref)i=i*26+ch.charCodeAt(0)-64;i--}
+      const t=c.getAttribute('t'),v=T(c,'v')[0];a[i]=t==='s'?ss[+v.textContent]||'':t==='inlineStr'?txt(c):v?v.textContent:''});
+    return Array.from(a,x=>csvQ(x??'')).join('\t')}).join('\n')}
+let XCB=null;
+async function readTable(f,cb){try{const buf=await f.arrayBuffer(),h=new Uint8Array(buf.slice(0,4));
+    if(h[0]===0xD0&&h[1]===0xCF){toast('File .xls đời cũ. Mở bằng Excel, chọn Lưu thành .xlsx rồi thử lại');return}
+    cb(h[0]===0x50&&h[1]===0x4B?await xlsxText(buf):new TextDecoder().decode(buf))}
+  catch(e){console.warn(e);toast('Không đọc được file. Hãy thử sao chép bảng rồi dán vào app')}}
+const pasteSheet=(title,hint,ph)=>openSheet(`<div class="sh-h"><h2>${title}</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div><p class="hint">${hint}</p><button class="btn primary" data-act="xlFile" style="width:100%">Chọn file Excel (.xlsx)</button><p class="hint" style="text-align:center;margin:12px 0 6px">hoặc sao chép bảng trong Excel rồi dán vào đây</p><textarea id="xlt" rows="7" placeholder="${ph}"></textarea><div class="fbtns"><button class="btn" data-act="xlRead">Xem trước</button></div>`);
+
+// ===== Nhập nội dung từng buổi, áp dụng cho nhiều lớp =====
+let CN=null;const cnCap=c=>Math.max(num(c.total),c.sessions.length,...c.sessions.map(s=>num(s.no)))||200;
+const subj=c=>fold(c.name.split(' · ')[0]);
+function cnParse(text){const T=parseTable(text);if(!T.length)return[];const K={content:/noi dung|unit|chu de|ten bai|bai hoc|bai day|content|topic/,no:/^(buoi|stt|tuan|session|week|bai so)/,date:/ngay|date/,links:/link|tai lieu/,after:/ghi chu|note/};
+  let hi=T.slice(0,8).findIndex(r=>r.some(x=>K.content.test(fold(x)))&&r.filter(x=>x).length>1&&!/^\d+$/.test(r[0])),m={};
+  if(hi<0&&T[0].filter(x=>x).length===1&&/^(noi dung|content|unit)$/.test(fold(T[0].find(x=>x))))hi=0;
+  if(hi>=0)T[hi].forEach((h,i)=>{const f=fold(h);for(const k of ['no','date','links','after','content'])if(m[k]===undefined&&K[k].test(f)){m[k]=i;break}});
+  else if(T.every(r=>/^(buoi\s*)?\d+$/.test(fold(r[0])))&&T[0].length>1)m={no:0,content:1};else m={content:0};
+  if(m.content===undefined)return[];let n=0;const by=new Map();
+  T.slice(hi+1).forEach(r=>{const g=k=>m[k]!==undefined?(r[m[k]]||'').trim():'',c=g('content'),l=g('links'),a=g('after');if(!c&&!l&&!a)return;
+    const q=g('no').match(/\d+/);n=q?+q[0]:m.no!==undefined&&n?n:n+1;if(n<1||n>200)return;const o=by.get(n);
+    if(o){if(c)o.content+=(o.content?'; ':'')+c;if(l)o.links+=(o.links?'\n':'')+l;if(a)o.after+=(o.after?'\n':'')+a}else by.set(n,{no:n,content:c,links:l,after:a,date:xlDate(g('date'))})});
+  return [...by.values()].sort((a,b)=>a.no-b.no)}
+function cnOpen(cid){CN={cid,L:[]};XCB=cnPreview;pasteSheet('Nhập nội dung các buổi','Mỗi dòng là một buổi. Chỉ bắt buộc cột <b>Nội dung</b>; có thể thêm Buổi, Ngày, Link, Ghi chú. Dán một cột Unit không có tiêu đề cũng được.','Unit 1a–1b&#10;Unit 1c–1d&#10;Unit 2a–2b')}
+function cnPreview(text){const L=cnParse(text),c=S.classes.find(x=>x.id===CN.cid);if(!c)return;if(!L.length){toast('Không thấy cột Nội dung. Hãy xem lại dòng tiêu đề');return}CN.L=L;
+  const A=S.classes.filter(x=>!x.done).sort((a,b)=>(b===c)-(a===c)||(subj(b)===subj(c))-(subj(a)===subj(c)));
+  openSheet(`<div class="sh-h"><h2>${L.length} buổi có nội dung</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div>
+  <div class="card">${more(L,5,x=>`<div class="crow"><span><b>Buổi ${x.no}</b> · ${esc(x.content||x.after||'link')}</span></div>`)}</div>
+  <h2 style="font-size:17px;margin:16px 0 4px">Áp dụng cho lớp</h2><p class="hint">Lớp cùng môn được chọn sẵn. Ngày dạy của lớp nào vẫn theo lịch lớp đó.</p>
+  <div class="card s-quota">${A.map(x=>`<label class="fcheck"><input type="checkbox" data-cn="${x.id}" ${x===c||subj(x)===subj(c)?'checked':''}> <span>${esc(x.name)} <small class="mut">${x.sessions.length} buổi</small></span></label>`).join('')}</div>
+  ${(()=>{const mx=Math.max(...L.map(x=>x.no)),B=A.filter(x=>(x===c||subj(x)===subj(c))&&cnCap(x)<mx);return B.length?`<div class="warn">Bảng có đến buổi ${mx}, nhưng ${esc(B[0].name)} chỉ có ${cnCap(B[0])} buổi${B.length>1?` (và ${B.length-1} lớp khác)`:''}. Các dòng dư sẽ được bỏ qua để không làm sai số tiết. Muốn nhập đủ, hãy tăng số buổi của lớp trước.</div>`:''})()}
+  <label class="fcheck"><input type="checkbox" id="cnO"> Ghi đè nội dung đã có</label><p class="hint">Không chọn thì app chỉ điền vào ô còn trống.${L.some(x=>x.date)?` Cột Ngày chỉ dùng cho lớp ${esc(c.name)}.`:''}</p>
+  <div class="fbtns"><button class="btn" data-act="close">Hủy</button><button class="btn primary" data-act="cnAdd">Nhập</button></div>`)}
+function cnAdd(){const ov=$('#cnO').checked,ids=$$('[data-cn]').filter(e=>e.checked).map(e=>e.dataset.cn);if(!ids.length){toast('Chưa chọn lớp nào');return}const old=clone(S.classes);let n=0,cut=false;
+  ids.forEach(id=>{const c=S.classes.find(x=>x.id===id),free=classSlots(c).filter(x=>x.proj&&x.date).map(x=>x.date).sort(),cap=cnCap(c),mx=Math.min(cap,Math.max(...CN.L.map(x=>x.no)));if(cap<Math.max(...CN.L.map(x=>x.no)))cut=true;
+    if(c.sessions.length)while(nextNo(c)<=mx)c.sessions.push({id:uid(),no:nextNo(c),date:free.shift()||'',content:'',prep:'none',links:'',after:''});
+    else for(let i=1;i<=mx;i++)c.sessions.push({id:uid(),no:i,date:free.shift()||'',content:'',prep:'none',links:'',after:''});
+    CN.L.forEach(x=>{const s=c.sessions.find(y=>+y.no===x.no);if(!s)return;let ch=false;['content','links','after'].forEach(k=>{if(x[k]&&(ov||!s[k])&&s[k]!==x[k]){s[k]=x[k];ch=true}});
+      if(x.date&&id===CN.cid&&s.prep!=='taught'&&s.date!==x.date){s.date=x.date;ch=true}if(ch)n++});
+    if(c.sessions.length>num(c.total))c.total=c.sessions.length});
+  closeSheet();save();render();toast(n?`Đã điền ${n} buổi ở ${ids.length} lớp${cut?', bỏ qua dòng dư':''}`:'Các ô đã có nội dung, không đổi gì','Hoàn tác',()=>{applyInto(S.classes,old);save();render()})}
 
 // ===== Nhập thời khóa biểu (file Export_TKB của trường) =====
 let TKB=[];
@@ -1211,8 +1268,8 @@ function tkbParse(rows){const h=rows[0].map(fold);const ix=re=>h.findIndex(c=>re
     o.dates.sort();const n=fold(o.name);
     o.type=/ielts/.test(n)?'ielts':!o.slots.length?'vb2':/^(tieng anh|anh van)\s*(\(?\s*(can ban|co ban)|\d|[ivx]+\b|$)/.test(n)?'basic':'major';
     o.title=`${o.name} · ${o.cls}${o.grp?' (nhóm '+o.grp+')':''}`;
-    o.exists=S.classes.some(c=>c.tkb===o.key||c.name===o.title);
-    o.over=o.dates.length&&o.dates[o.dates.length-1]<today();o.on=!o.exists&&!o.over;return o})}
+    {const nm=fold(o.name),cd=fold(o.cls).split(/[,\s]+/).filter(Boolean),M=S.classes.filter(c=>!c.sample&&!c.done&&(c.tkb?c.tkb===o.key:c.name===o.title||(fold(c.name).includes(nm)&&(cd.some(x=>fold(c.name).includes(x))||(c.schedule||[]).some(z=>o.slots.some(s=>s.dow===+z.dow&&(s.p0>=6)===(String(z.start)>='12:00')))))));o.to=M.length===1?M[0].id:''}
+    o.over=o.dates.length&&o.dates[o.dates.length-1]<today();o.on=!o.over;return o})}
 const hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const mins=v=>{const m=String(v||'').match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:0};
 function tkbTime(p0,pn){const st=S.settings.tiet||{t1:'07:00',t6:'13:00',len:50};const per=+st.len||50;
@@ -1220,24 +1277,30 @@ function tkbTime(p0,pn){const st=S.settings.tiet||{t1:'07:00',t6:'13:00',len:50}
 function tkbPreview(rows){TKB=tkbParse(rows);if(!TKB.length){toast('Không đọc được lớp nào trong thời khóa biểu');return}
   const st=S.settings.tiet||{t1:'07:00',t6:'13:00',len:50};
   openSheet(`<div class="sh-h"><h2>Nhập thời khóa biểu</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div>
-  <p class="hint">Tìm thấy ${TKB.length} lớp. Bỏ chọn lớp không cần nhập. Lớp đã kết thúc hoặc đã có trong app được bỏ chọn sẵn.</p>
+  <p class="hint">Tìm thấy ${TKB.length} lớp. Bỏ chọn lớp không cần nhập. Lớp đã có trong app thì chọn <b>Cập nhật</b> để không bị trùng: app điền ngày, giờ, phòng và giữ nguyên nội dung bạn đã ghi.</p>
+  <label class="fl"><span>Học kỳ của các lớp này</span><select id="tkSem">${(()=>{const D=TKB.flatMap(o=>o.dates).sort(),k=semOf(D.length?midD(D[0],D[D.length-1]):today());return Object.entries(semOptions(k)).filter(([v])=>v).map(([v,l])=>`<option value="${v}" ${v===k?'selected':''}>${l}</option>`).join('')})()}</select></label>
   <div class="card"><div class="tt">Giờ các tiết</div><p class="hint">Bạn sửa cho khớp giờ của trường. App dùng giờ này để hiện lịch dạy.</p>
   <div class="schrow"><label>Tiết 1<input type="time" id="tk1" value="${st.t1}"></label><label>Tiết 6<input type="time" id="tk6" value="${st.t6}"></label><label>Phút/tiết<input type="number" id="tkl" value="${st.len}" min="30" max="90"></label></div></div>
   ${TKB.map((o,i)=>`<label class="card g-teach tkrow"><input type="checkbox" data-tk="${i}" ${o.on?'checked':''}><div><div class="tt">${esc(o.title)}</div>
   <div class="meta"><select class="tkt" data-tkt="${i}" aria-label="Loại lớp">${Object.entries(CTYPE).map(([k,l])=>`<option value="${k}" ${k===o.type?'selected':''}>${l}</option>`).join('')}</select>${o.slots.length?o.slots.map(s=>`<span>${DOW[s.dow]} · tiết ${s.p0}–${s.p0+s.pn-1}${s.room?' · '+esc(s.room):''}</span>`).join(''):'<span>Chưa có lịch cố định</span>'}</div>
-  <div class="meta">${o.dates.length?`${o.dates.length} buổi · ${fd(o.dates[0])} → ${fd(o.dates[o.dates.length-1])}`:''}${o.size?` · ${esc(o.size)} SV`:''}${o.exists?' · <b>đã có trong app</b>':o.over?' · đã kết thúc':''}</div></div></label>`).join('')}
+  <div class="meta">${o.dates.length?`${o.dates.length} buổi · ${fd(o.dates[0])} → ${fd(o.dates[o.dates.length-1])}`:''}${o.size?` · ${esc(o.size)} SV`:''}${o.over?' · đã kết thúc':''}</div>${o.to||S.classes.some(c=>!c.done&&!c.sample)?`<select class="tkt" data-tkc="${i}" aria-label="Tạo mới hay cập nhật" style="width:100%;margin-top:6px"><option value="">Tạo lớp mới</option>${S.classes.filter(c=>!c.done&&!c.sample).map(c=>`<option value="${c.id}" ${c.id===o.to?'selected':''}>Cập nhật: ${esc(c.name)}</option>`).join('')}</select>`:''}</div></label>`).join('')}
   <div class="fbtns"><button class="btn primary" data-act="tkbAdd">Thêm các lớp đã chọn</button></div>`)}
 function tkbAdd(){const t1=$('#tk1').value||'07:00',t6=$('#tk6').value||'13:00',len=+$('#tkl').value||50;S.settings.tiet={t1,t6,len};
-  TKB.forEach((o,i)=>{const el=$(`[data-tkt="${i}"]`);if(el)o.type=el.value});
+  TKB.forEach((o,i)=>{const el=$(`[data-tkt="${i}"]`);if(el)o.type=el.value;const e2=$(`[data-tkc="${i}"]`);if(e2)o.to=e2.value});const sem=$('#tkSem').value;
   const pick=TKB.filter((o,i)=>{const el=$(`[data-tk="${i}"]`);return el&&el.checked});TKB=[];closeSheet();
   if(!pick.length){toast('Chưa chọn lớp nào');return}
-  const added=pick.map(o=>{const schedule=o.slots.map(s=>{const[a,b]=tkbTime(s.p0,s.pn);return{dow:s.dow,start:a,end:b,room:s.room}});
-    const c={id:uid(),tkb:o.key,type:o.type,name:o.title,book:'',mode:o.slots.length?'offline':'online',room:o.slots[0]?o.slots[0].room:'',
-      total:o.dates.length||(o.type==='vb2'?4:15),from:o.dates[0]||'',to:o.dates[o.dates.length-1]||'',ranges:o.ranges,schedule,
-      sessions:o.dates.map((d,i)=>({id:uid(),no:i+1,date:holOn(d)?'':d,content:'',prep:'none',links:'',after:''})),milestones:[]};
-    S.classes.push(c);return c.id});
-  save();render();const ids=new Set(added);
-  toast(`Đã thêm ${added.length} lớp`,'Hoàn tác',()=>{S.classes=S.classes.filter(c=>!ids.has(c.id));save();render()})}
+  const old=clone(S.classes);let nn=0,nu=0;const used=new Set();
+  pick.forEach(o=>{const schedule=o.slots.map(s=>{const[a,b]=tkbTime(s.p0,s.pn);return{dow:s.dow,start:a,end:b,room:s.room}}),pn=o.slots.length?o.slots[0].pn:'';
+    const c=o.to&&!used.has(o.to)?S.classes.find(x=>x.id===o.to):null,info={tkb:o.key,sem:o.type==='ielts'?'':sem};
+    if(o.slots.length)Object.assign(info,{schedule,room:o.slots[0].room,ranges:o.ranges,from:o.dates[0]||'',to:o.dates[o.dates.length-1]||'',manual:false,off:{}});if(pn)info.periods=pn;
+    if(c){used.add(c.id);nu++;Object.assign(c,info,{type:o.type});if(!o.dates.length)return;
+      const L=[...c.sessions].sort((a,b)=>a.no-b.no),done=new Set(L.filter(s=>s.prep==='taught').map(s=>s.date)),D=o.dates.filter(d=>!done.has(d));
+      // buổi đã dạy giữ nguyên ngày; các buổi còn lại nhận ngày theo thứ tự
+      const lastT=[...done].filter(Boolean).sort().pop()||'',F=D.filter(d=>d>lastT);
+      L.filter(s=>s.prep!=='taught').forEach(s=>Object.assign(s,{date:F.shift()||'',start:'',end:''}));F.forEach(d=>c.sessions.push({id:uid(),no:nextNo(c),date:d,content:'',prep:'none',links:'',after:''}));c.total=c.sessions.length;return}
+    nn++;S.classes.push({id:uid(),type:o.type,name:o.title,book:'',mode:o.slots.length?'offline':'online',room:'',total:o.dates.length||(o.type==='vb2'?4:15),periods:'',tp:20,rate:'',noCount:false,done:false,doneAt:'',off:{},schedule:[],
+      sessions:o.dates.map((d,i)=>({id:uid(),no:i+1,date:holOn(d)?'':d,content:'',prep:'none',links:'',after:''})),milestones:[],...info})});
+  save();render();toast([nn&&`Đã thêm ${nn} lớp`,nu&&`cập nhật ${nu} lớp`].filter(Boolean).join(', ').replace(/^c/,'Đã c'),'Hoàn tác',()=>{applyInto(S.classes,old);save();render()})}
 
 function tasksCSV(){const h=['Tiêu đề','Nhóm','Hạn chót','Giờ','Ưu tiên','Trạng thái','Lặp lại','Lớp','Checklist','Ghi chú'];
   return '\ufeff'+[h.map(csvQ).join(','),...S.tasks.map(t=>[t.title,G[t.group],t.due,t.time,PRI[t.priority],ST[t.status],REP[t.repeat],clsName(t.classId),t.checklist.map(c=>(c.d?'[x] ':'[ ] ')+c.t).join(' | '),t.note].map(csvQ).join(','))].join('\r\n')}
@@ -1311,9 +1374,9 @@ Object.assign(ACT,{
   importJSON:()=>$('#fileIn').click(),
   xlFile:()=>$('#csvIn').click(),
   tkbAdd:()=>tkbAdd(),
-  tkbPaste:()=>{openSheet(`<div class="sh-h"><h2>Nhập thời khóa biểu</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div><p class="hint">Mở file Export_TKB trong Excel, bôi đen toàn bộ bảng (gồm dòng tiêu đề Mã MH, Tên môn học…), sao chép rồi dán vào đây.</p><textarea id="xlt" rows="10" placeholder="Dán bảng thời khóa biểu"></textarea><div class="fbtns"><button class="btn primary" data-act="xlRead">Xem trước</button></div>`)},
-  xlPaste:()=>{openSheet(`<div class="sh-h"><h2>Dán từ Excel</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div><p class="hint">Dòng đầu là tiêu đề cột. Ngày ghi dạng 25/12/2026.</p><textarea id="xlt" rows="10" placeholder="Tên việc&#9;Nhóm&#9;Hạn&#9;Giờ&#9;Ưu tiên&#9;Ghi chú"></textarea><div class="fbtns"><button class="btn primary" data-act="xlRead">Xem trước</button></div>`)},
-  xlRead:()=>{const v=$('#xlt').value;closeSheet();xlPreview(v)},
+  tkbPaste:()=>{XCB=null;pasteSheet('Nhập thời khóa biểu','Dùng file <b>Export_TKB</b> tải từ trang của trường. App tự tạo lớp kèm đủ ngày dạy.','Dán bảng thời khóa biểu, gồm cả dòng tiêu đề')},cnOpen:d=>cnOpen(d.id),cnAdd:()=>cnAdd(),
+  xlPaste:()=>{XCB=null;pasteSheet('Nhập việc từ Excel','Dòng đầu là tiêu đề cột. Ngày ghi dạng 25/12/2026.','Tên việc&#9;Nhóm&#9;Hạn&#9;Giờ&#9;Ưu tiên&#9;Ghi chú')},
+  xlRead:()=>{const v=$('#xlt').value;if(!v.trim()){toast('Hãy dán bảng hoặc chọn file');return}(XCB||xlPreview)(v)},
   xlAdd:()=>{const add=XL;XL=[];closeSheet();S.tasks.push(...add);save();render();const ids=new Set(add.map(x=>x.id));toast(`Đã thêm ${add.length} việc`,'Hoàn tác',()=>{S.tasks=S.tasks.filter(x=>!ids.has(x.id));save();render()})},
   xlTemplate:()=>{const ex=[XL_HEAD,['Soạn bài Unit 5','Giảng dạy','28/12/2026','20:00','Cao','Slide + Quizizz'],['Gửi abstract hội thảo','NCKH','05/01/2027','','Cao',''],['Nộp điểm giữa kỳ','Hành chính','30/12/2026','','Vừa','']];
     download('mau-nhap-viec.csv','\ufeff'+ex.map(r=>r.map(c=>/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(',')).join('\r\n'),'text/csv;charset=utf-8')},
@@ -1352,7 +1415,7 @@ document.addEventListener('change',e=>{const el=e.target;
   else if(el.dataset.home){S.settings.homeHide=Object.assign({},S.settings.homeHide,{[el.dataset.home]:!el.checked});save()}
   else if(el.dataset.ui){UI[el.dataset.ui]=el.value;render()}
   else if(el.dataset.set){S.settings[el.dataset.set]=el.value.trim();save();applyTheme();if(el.dataset.set==='theme')render()}
-  else if(el.id==='csvIn'){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>xlPreview(String(r.result));r.onerror=()=>toast('Không đọc được file');r.readAsText(f,'utf-8');el.value=''}
+  else if(el.id==='csvIn'){const f=el.files&&el.files[0];if(!f)return;readTable(f,XCB||xlPreview);el.value=''}
   else if(el.id==='fileIn'){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importData(String(r.result));r.onerror=()=>toast('Không đọc được file');r.readAsText(f);el.value=''}});
 document.addEventListener('submit',e=>{if(e.target.id!=='nqf')return;e.preventDefault();const v=$('#nqt').value.trim();if(!v)return;
   S.notes.push({id:uid(),text:v,tags:hashTags(v),created:today()});save();render();toast('Đã lưu ghi chú')});
