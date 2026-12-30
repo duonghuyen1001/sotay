@@ -358,18 +358,48 @@ body.wide main{max-width:1180px}
 .far .tyb{border-color:var(--amb);background:var(--ambbg)}.farb{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--amb);font-size:15px;font-weight:600;margin:-2px 2px 8px}.farb .btn{flex:none;color:var(--tx)}
 .clbt .btn{flex:none}.tline{display:flex;align-items:center;gap:10px;padding:8px 4px 8px 14px;margin:8px 0;border:1.5px dashed var(--line);border-radius:16px}.tline b{flex:none;font-size:16px}.tline span{flex:1;color:var(--mut);font-size:15px}.tline .btn{flex:none;margin-right:6px}
 @media (max-width:430px){nav.bottom button{font-size:12px;white-space:nowrap}}
+
+/* ===== Chỉnh giao diện: màu phẳng, bo góc theo cỡ, lưới 4px ===== */
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+#fab,:root:not([data-accent=blue])[data-accent] #fab{position:static;width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:var(--pri);color:var(--prit);box-shadow:none}
+#fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.top{padding-left:12px;gap:2px}.top .ib{min-width:40px}.top h1{font-size:20px;font-weight:800}
+nav.bottom{box-shadow:none;border-top-width:1px;border-radius:16px 16px 0 0}
+main{padding:12px 16px}
+.sec{margin:24px 0}.sec .card,.sec .swrap{margin:8px 0}
+.card{border-width:1px;border-left-width:5px;border-radius:16px;padding:16px;margin:12px 0}
+.trow,.lrow{border-width:1px;border-left-width:5px;border-radius:12px}.swrap{border-radius:12px}
+.tt{font-weight:700}
+.chips,.yscroll{gap:8px}.yscroll,.chips.yscroll,.row-btns.yscroll{flex-wrap:wrap;overflow:visible}
+.chips button.chip{min-height:40px;padding:4px 12px;border-radius:10px;font-size:14px}
+.btn{border-radius:12px;border-width:1px}
+.tabs,.seg{border-radius:14px;padding:4px}.tabs button,.seg button{border-radius:10px}
+.ihero,:root[data-theme=dark] .ihero{background:var(--pri2);color:var(--tx)}
+.nx{position:relative;background:var(--pri2);border-left:12px solid var(--pri);border-radius:16px;padding:12px 16px;margin:4px 0 16px}
+.nx .mascot{position:absolute;right:8px;top:8px;width:48px;height:48px}
+.nx-date{font-size:14px;color:var(--mut);font-weight:700;padding-right:52px}
+.nx-main{display:block;width:100%;border:0;background:none;text-align:left;padding:8px 0;min-height:44px}
+.nx-main small{display:block;font-size:14px;color:var(--mut);padding-right:48px}
+.nx-main b{display:block;font-size:22px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+.nx-main span{display:block;font-size:15px}
+.nx-foot{display:flex;flex-wrap:wrap;gap:4px 16px;border-top:1px solid var(--line);padding-top:8px;font-size:14px;font-weight:700}
+.upnext{background:var(--bg);border-radius:12px;padding:8px 12px;margin:8px 0}
+.upnext small{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);font-size:14px}
+.upnext b{display:block;font-size:16px;margin-top:4px}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 id="ttl">Hôm nay</h1>
+  <button id="fab" data-act="quick" aria-label="Thêm nhanh"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="ib" data-act="findOpen" aria-label="Tìm trong app"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2L21 21"/></svg></button>
   <button class="ib" id="bSave" data-act="saveSheet" aria-label="Lưu và chuyển sang thiết bị khác"><svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5zM8 3v6h7V3M8 21v-7h8v7"/></svg></button>
   <button class="ib" id="bCal" data-act="nav" data-v="cal" aria-label="Lịch"><svg viewBox="0 0 24 24"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/></svg></button>
   <button class="ib" id="bSet" data-act="nav" data-v="settings" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
 </header>
 <main id="view"></main>
-<button id="fab" data-act="quick" aria-label="Thêm nhanh">+</button>
+
 <nav class="bottom">
   <button data-act="nav" data-v="today"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg>Hôm nay</button>
   <button data-act="nav" data-v="tasks"><svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM9 8V5h6v3M3 13h18"/></svg>Hành chính</button>
@@ -760,13 +790,19 @@ function lesRow(l,t){const c=cShort(l.c),on=isT(l);return `<div class="lrow s-${
 VIEWS.today=()=>{UI.only='';
   const seg=`<div class="seg"><button class="${UI.todayTab==='today'?'on':''}" data-act="todayTab" data-t="today">Hôm nay</button><button class="${UI.todayTab==='all'?'on':''}" data-act="todayTab" data-t="all">Tất cả việc</button></div>`;
   if(UI.todayTab==='all')return seg+taskPanel();
-  const t=today(),h=new Date().getHours();
-  const greet=h<11?'Chào buổi sáng':h<13?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
+  const t=today();
   const les=lessonsOn(t),lesL=les.filter(l=>!isT(l)),todo=todoList(t),nOver=todo.filter(x=>x.d&&x.d<t).length;
   const head=(title,n)=>`${title}${n?` <span class="count">${n}</span>`:''}`;
   const none=m=>`<p class="none">${m}</p>`;
-  let o=seg+`<div class="hello slim">${MASCOT}<div class="hi">${greet}${S.settings.name?', '+esc(S.settings.name):''}</div><div class="date">${fdl(t)}</div>
-  <div class="pills"><span>${lesL.length||!les.length?`${lesL.length} buổi dạy`:'✓ Đã dạy xong'}</span><span>${todo.length} việc</span>${nOver?`<span class="p-red">${nOver} quá hạn</span>`:''}</div></div>`;
+  const now=`${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+  const nl=lesL.find(l=>!l.end||l.end>now)||lesL[0],tk=todo[0];
+  let main;
+  if(nl){const late=nl.end&&nl.end<=now;
+    main=`<button class="nx-main" data-act="wkOpen" data-c="${nl.c.id}" data-id="${nl.ses?nl.ses.id:''}" data-d="${t}"><small>${late?'Đã hết giờ, chưa đánh dấu':nl.start&&nl.start<=now?'Đang dạy':'Buổi dạy kế tiếp'}</small><b>${nl.start?nl.start+' · ':''}${esc(nl.c.name)}</b><span>${[nl.room||MODE[nl.c.mode],nl.ses&&nl.ses.content].filter(Boolean).map(esc).join(' · ')}</span></button>`}
+  else if(tk){main=`<button class="nx-main" ${tk.act}><small>${les.length?'Đã dạy xong · Việc gấp nhất':'Việc gấp nhất'}</small><b>${esc(tk.t)}</b><span>${[tk.d?rel(tk.d):'',tk.sub].filter(Boolean).map(esc).join(' · ')}</span></button>`}
+  else main=`<div class="nx-main"><small>Hôm nay</small><b>${les.length?'Đã dạy xong':'Không có lịch dạy hay việc đến hạn'}</b></div>`;
+  let o=seg+`<div class="nx"><div class="nx-date">${fdl(t)}</div>${MASCOT}${main}
+  <div class="nx-foot"><span>${lesL.length} buổi dạy</span><span>${todo.length} việc</span>${nOver?`<span class="red">${nOver} quá hạn</span>`:''}</div></div>`;
   {const real=[...S.tasks,...S.classes,...S.works,...S.incomes].some(x=>!x.sample),lb=S.settings.lastBackup,days=lb?Math.floor((Date.now()-new Date(lb))/864e5):999;
     if(real&&days>=14&&!CFG)o+=`<div class="warn">${lb?`Đã ${days} ngày bạn chưa lưu bản sao lưu.`:'Bạn chưa lưu bản sao lưu nào.'} Dữ liệu chỉ nằm trên máy này. <button class="btn sm" data-act="saveSheet">Lưu ngay</button></div>`}
   if(!storageOK)o+=`<div class="warn">Trình duyệt đang không cho lưu dữ liệu. Vào Cài đặt để sao chép dữ liệu ra ngoài.</div>`;
@@ -834,20 +870,21 @@ VIEWS.teach=()=>{
     const unprep=c.sessions.filter(s=>s.date&&s.date>=t&&s.prep==='none'&&diff(s.date,t)<=7).length;
     const nextMs=(c.milestones||[]).filter(m=>m.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
     return `<div class="card g-teach cl" data-act="openClass" data-id="${c.id}" data-lp="class:${c.id}"><div class="tt">${esc(c.name)} <span class="chip">${MODE[c.mode]||MODE.offline}</span>${num(c.size)?` <span class="chip">${num(c.size)} SV</span>`:''}${c.done?' <span class="chip">Đã xong</span>':''}</div>
-    ${grpOf(c)==='ielts'?'':semKey(c)?`<div class="meta"><b>${perLabel('basic',semKey(c))}</b></div>`:'<div class="meta amber">Chưa có học kỳ</div>'}<div class="meta">Giáo trình: ${esc(c.book||'—')}</div><div class="meta">Lịch: ${schedText(c)||'chưa có'}</div>
+    ${grpOf(c)==='ielts'?'':semKey(c)?`<div class="meta"><b>${perLabel('basic',semKey(c))}</b></div>`:'<div class="meta amber">Chưa có học kỳ</div>'}    ${next?`<div class="upnext"><small>Buổi tới · ${fd(next.date)} ${prepChip(next.prep)}</small>${next.content?`<b>${esc(next.content)}</b>`:''}</div>`:''}
+    ${unprep?`<div class="meta red">${unprep} buổi trong 7 ngày tới chưa soạn</div>`:''}
     ${isIe(c)?`<div class="meta"><b>Tháng này đã dạy ${ieMonth(c,t.slice(0,7)).length} buổi</b></div>${c.done?'':ieBtns(c)}`:`<div class="bar"><i style="width:${c.total?Math.min(100,taught/c.total*100):0}%"></i></div><div class="meta">Đã dạy ${taught}/${c.total||'?'} buổi</div>`}
-    ${next?`<div class="meta">Buổi tới: ${fd(next.date)}${next.content?' · '+esc(next.content):''} ${prepChip(next.prep)}</div>`:''}
     ${nextMs?`<div class="meta">Mốc gần nhất: ${esc(nextMs.title)} · ${fd(nextMs.date)}</div>`:''}
-    ${unprep?`<div class="meta red">${unprep} buổi trong 7 ngày tới chưa soạn</div>`:''}${unsched(c)?`<div class="meta amber">Còn ${unsched(c)} buổi chưa xếp ngày</div>`:''}${!c.done&&(c.type==='vb2'||unsched(c))?`<div class="row-btns"><button class="btn sm" data-act="pick" data-id="${c.id}">Xếp ngày</button></div>`:''}</div>`};
+    <div class="meta">Giáo trình: ${esc(c.book||'—')}</div><div class="meta">Lịch: ${schedText(c)||'chưa có'}</div>
+    ${unsched(c)?`<div class="meta amber">Còn ${unsched(c)} buổi chưa xếp ngày</div>`:''}${!c.done&&(c.type==='vb2'||unsched(c))?`<div class="row-btns"><button class="btn sm" data-act="pick" data-id="${c.id}">Xếp ngày</button></div>`:''}</div>`};
   const nOpen=S.classes.filter(c=>!c.done&&inTerm(c)).length,nDone=S.classes.filter(c=>c.done&&inTerm(c)).length,noSem=S.classes.filter(c=>!c.done&&grpOf(c)!=='ielts'&&!semKey(c)).length,tm=curTerm(),inS0=c=>UI.cstat==='done'?c.done:!c.done,inSt=c=>inS0(c)&&inTerm(c);
   const cnt=k=>S.classes.filter(c=>c.type===k&&inSt(c)).length;
   // Các kỳ khác đang có lớp, để báo khi kỳ đang xem trống
   const cy=ayOf(today()),far=HKS[tm.s]||tm.s==='year'?tm.y!==cy:false,cntT={};S.classes.filter(c=>!isIe(c)&&semKey(c)).forEach(c=>{const k=semKey(c);cntT[k]=(cntT[k]||0)+1});
   const emptyT=!S.classes.some(c=>!isIe(c)&&inTerm(c)),oth=Object.keys(cntT).sort((a,b)=>cntT[b]-cntT[a]);
   const goT=emptyT&&oth.length?`<div class="warn"><b>Kỳ đang xem không có lớp nào.</b> Lớp của bạn ở kỳ khác:<div class="row-btns">${oth.slice(0,3).map(k=>`<button class="btn sm primary" data-act="termGo" data-k="${k}">Xem ${cntT[k]} lớp ở ${perLabel('basic',k)}</button>`).join('')}</div></div>`:far?`<div class="farb"><span>Đang xem năm học ${yTxt(tm.y)}, không phải năm nay.</span><button class="btn sm" data-act="termNow">Về năm nay</button></div>`:'';
-  let o=tabsH+`<div class="${far?'far':''}">`+termPick('clT',tm.y,tm.s,{...HKS,year:'Cả năm học',all:'Mọi năm học',...(noSem||tm.s==='none'?{none:'Chưa có học kỳ'}:{})},'cls')+`</div>`+goT+(noSem&&tm.s!=='none'&&tm.s!=='all'?`<div class="warn">${noSem} lớp chưa có học kỳ nên không hiện ở đây. <button class="btn sm" data-act="semSheet">Xếp học kỳ</button></div>`:'')+`<div class="seg"><button class="${UI.cstat==='open'?'on':''}" data-act="cstat" data-t="open">Đang dạy (${nOpen})</button><button class="${UI.cstat==='done'?'on':''}" data-act="cstat" data-t="done">Đã xong (${nDone})</button></div><div class="chips yscroll"><button class="chip ${!UI.ctype?'on':''}" data-act="ctype" data-t="">Tất cả (${S.classes.filter(inSt).length})</button>${Object.entries(CTYPE).map(([k,l])=>`<button class="chip ${UI.ctype===k?'on':''}" data-act="ctype" data-t="${k}">${l} (${cnt(k)})</button>`).join('')}</div>`;
+  let o=tabsH+`<div class="${far?'far':''}">`+termPick('clT',tm.y,tm.s,{...HKS,year:'Cả năm học',all:'Mọi năm học',...(noSem||tm.s==='none'?{none:'Chưa có học kỳ'}:{})},'cls')+`</div>`+goT+(noSem&&tm.s!=='none'&&tm.s!=='all'?`<div class="warn">${noSem} lớp chưa có học kỳ nên không hiện ở đây. <button class="btn sm" data-act="semSheet">Xếp học kỳ</button></div>`:'')+`<div class="seg"><button class="${UI.cstat==='open'?'on':''}" data-act="cstat" data-t="open">Đang dạy (${nOpen})</button><button class="${UI.cstat==='done'?'on':''}" data-act="cstat" data-t="done">Đã xong (${nDone})</button></div><div class="chips yscroll"><button class="chip ${!UI.ctype?'on':''}" data-act="ctype" data-t="">Tất cả (${S.classes.filter(inSt).length})</button>${Object.entries(CTYPE).filter(([k])=>UI.ctype===k||S.classes.some(c=>c.type===k&&inSt(c))).map(([k,l])=>`<button class="chip ${UI.ctype===k?'on':''}" data-act="ctype" data-t="${k}">${l} (${cnt(k)})</button>`).join('')}</div>`;
   const keys=UI.ctype?[UI.ctype]:Object.keys(CTYPE);
-  o+=`<div class="row-btns yscroll clbt"><button class="btn sm" data-act="semSheet">Xếp học kỳ</button><button class="btn sm" data-act="holSheet">Kỳ nghỉ</button><button class="btn sm" data-act="tkbPaste">Nhập thời khóa biểu (Excel)</button></div><p class="hint">Giữ lâu một lớp để xóa.</p>`;
+  o+=`<div class="row-btns yscroll clbt"><button class="btn sm" data-act="semSheet">Xếp học kỳ</button><button class="btn sm" data-act="holSheet">Kỳ nghỉ</button><button class="btn sm" data-act="tkbPaste">Nhập TKB (Excel)</button></div><p class="hint">Giữ lâu một lớp để xóa.</p>`;
   {const F=fullCls();if(UI.cstat==='open'&&F.length)o+=`<div class="warn">${F.length} lớp đã dạy đủ số buổi. <button class="btn sm" data-act="finishCls">Chuyển sang Đã xong</button></div>`}
   if(UI.cstat==='done'&&!nDone)return o+empty('Chưa có lớp nào đã xong trong kỳ này. Mở một lớp và bấm <b>Đánh dấu lớp đã xong</b>.');
   return o+keys.map(k=>{const L=S.classes.filter(c=>c.type===k&&inSt(c));
@@ -1218,7 +1255,7 @@ function workCard(w){const nx=wNext(w),dn=wDone(w);return `<div class="card g-re
 RT.works=()=>{const k=UI.wKind,L=S.works.filter(w=>!k||w.kind===k),act=L.filter(w=>!wDone(w)&&!w.skip).sort((a,b)=>((wNext(a)||{}).d||'9999').localeCompare((wNext(b)||{}).d||'9999')),end=L.filter(w=>wDone(w)||w.skip).sort((a,b)=>String(b.doneAt).localeCompare(String(a.doneAt)));
   const cn=x=>S.works.filter(w=>(!x||w.kind===x)&&!wDone(w)&&!w.skip).length;
   return `<button class="btn primary" data-act="workAdd" style="width:100%;margin:2px 0 10px">+ Thêm công trình</button>
-  <div class="chips"><button class="chip ${k?'':'on'}" data-act="wKind" data-k="">Tất cả (${cn('')})</button>${Object.entries(WK).map(([a,x])=>`<button class="chip ${k===a?'on':''}" data-act="wKind" data-k="${a}">${x.l} (${cn(a)})</button>`).join('')}</div>
+  <div class="chips"><button class="chip ${k?'':'on'}" data-act="wKind" data-k="">Tất cả (${cn('')})</button>${Object.entries(WK).filter(([a])=>cn(a)||k===a).map(([a,x])=>`<button class="chip ${k===a?'on':''}" data-act="wKind" data-k="${a}">${x.l} (${cn(a)})</button>`).join('')}</div>
   ${act.map(workCard).join('')||empty(k?`Chưa có mục ${WK[k].l} nào đang làm.`:'Chưa có công trình nào đang làm. Bấm <b>+ Thêm công trình</b> rồi chọn loại.')}
   ${end.length?`<details><summary>Đã xong (${end.length})</summary>${more(end,20,workCard)}</details>`:''}`};
 function workAdd(){openSheet(`<div class="sh-h"><h2>Thêm công trình nào?</h2><button class="x" data-act="close" aria-label="Đóng">✕</button></div>${Object.entries(WK).map(([k,x])=>`<button class="inc s-other wkadd" data-act="workNew" data-k="${k}"><span>${x.l}<small>${x.d}</small></span><b>›</b></button>`).join('')}`)}
@@ -1329,7 +1366,7 @@ VIEWS.cal=()=>{const ref=parseD(UI.calRef),t=today();
 const ACC={blue:['Xanh dương','#4f93ea'],pink:['Hồng','#d9527f'],purple:['Tím','#8161d8'],green:['Xanh lá','#1f8f6b'],orange:['Cam','#cc6420']};
 VIEWS.settings=()=>`${sec('Giao diện',`<div class="fl"><span>Màu chủ đạo</span><div class="accs">${Object.entries(ACC).map(([k,[l,c]])=>`<button data-act="accent" data-k="${k}" class="${(S.settings.accent||'blue')===k?'on':''}" aria-pressed="${(S.settings.accent||'blue')===k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>
   <label class="fl"><span>Chế độ màu</span><select data-set="theme"><option value="auto" ${S.settings.theme==='auto'?'selected':''}>Theo máy</option><option value="light" ${S.settings.theme==='light'?'selected':''}>Sáng</option><option value="dark" ${S.settings.theme==='dark'?'selected':''}>Tối</option></select></label>
-  <label class="fl"><span>Tên trong lời chào</span><input data-set="name" value="${esc(S.settings.name)}"></label>`)}
+  <label class="fl"><span>Tên của bạn</span><input data-set="name" value="${esc(S.settings.name)}"></label>`)}
   ${sec('Màn hình Hôm nay',`<p class="hint">Chọn mục muốn thấy và xếp mục quan trọng lên đầu. Trên máy tính, Cần làm nằm ở cột bên phải.</p><div class="card">${homeOrder().map((k,i,A)=>{const off=(S.settings.homeHide||{})[k];return `<div class="hrow"><label class="fcheck"><input type="checkbox" data-home="${k}" ${off?'':'checked'}> ${HOME[k]}</label><span class="ud"><button class="ib" data-act="homeMove" data-k="${k}" data-d="-1" ${i?'':'disabled'} aria-label="Đưa ${HOME[k]} lên">↑</button><button class="ib" data-act="homeMove" data-k="${k}" data-d="1" ${i<A.length-1?'':'disabled'} aria-label="Đưa ${HOME[k]} xuống">↓</button></span></div>`}).join('')}</div>`)}
   ${sec('Kỳ nghỉ chung',holBox())}
   ${sec('Nhắc hạn',`<p class="hint">Màn hình Hôm nay tự nhắc hạn NCKH, lịch gặp nhóm, lịch kiểm tra và hạn nộp điểm khi còn 14, 7 và 1 ngày. Có thể bật thêm thông báo của trình duyệt; thông báo chỉ hiện khi mở app.</p><button class="btn" data-act="notif">Bật thông báo</button>`)}
